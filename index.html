@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Clue Helper</title>
+    <meta name="description" content="Keep track of a game of Clue: log each suggestion to see who must hold what, the odds for every card, and what to ask next." />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playset@1/playset.css" />
+    <link rel="stylesheet" href="styles.css" />
+    <script>try { document.documentElement.dataset.psTheme = localStorage.getItem("ps-theme") || "auto"; } catch (e) { document.documentElement.dataset.psTheme = "auto"; }</script>
+    <meta name="theme-color" content="#28343f" />
+  </head>
+  <body>
+    <main class="ps-app">
+      <header class="ps-header">
+        <h1>Clue Helper</h1>
+        <div class="ps-header__tools">
+          <ps-help>
+            <h2>How to play Clue</h2>
+            <p>Clue (Cluedo outside North America) is a detective game for up to six players. Someone has been murdered, and you're racing to work out who did it, with what, and in which room.</p>
+            <h3>The cards</h3>
+            <p>There are six suspects, six weapons and nine rooms. One of each is hidden in the envelope: that's the answer. The rest are dealt out to the players.</p>
+            <h3>A turn</h3>
+            <ol>
+              <li>Roll and move. When you go into a room, you can make a <b>suggestion</b>: a suspect, a weapon, and the room you're in.</li>
+              <li>The player on your left shows you one of those cards, if they have any. Only you see it.</li>
+              <li>If they have none, the next player along has to answer, and so on until someone shows a card or everyone has passed.</li>
+            </ol>
+            <h3>Winning</h3>
+            <p>When you're sure, make an <b>accusation</b> and look in the envelope. Get all three right and you win. Get one wrong and you're out, though you still have to show cards.</p>
+            <h3>Tips</h3>
+            <ul>
+              <li>A player who passes has none of the three cards. That often tells you more than a card that's shown.</li>
+              <li>You can put cards from your own hand in a suggestion, to pin down the others or to mislead.</li>
+              <li>Watch what other people ask too. Every suggestion is news, whoever makes it.</li>
+            </ul>
+          </ps-help>
+          <ps-theme-toggle></ps-theme-toggle>
+        </div>
+      </header>
+      <div class="ps-container ps-panes">
+        <div class="ps-pane">
+          <details class="ps-details" id="setup">
+            <summary>Players and your cards</summary>
+            <div class="setup">
+              <h2 class="ps-label" id="count-label">Players</h2>
+              <div class="ps-segmented ps-segmented--block" id="count" role="group" aria-labelledby="count-label"></div>
+              <p class="ps-hint">In the order they sit, starting on your left.<span id="extra"> Tap a number of cards to change who got the extra ones.</span></p>
+              <div class="players" id="players"></div>
+              <h2 class="ps-label">Your cards <span class="count" id="mine-count"></span></h2>
+              <div id="mine"></div>
+              <button type="button" class="ps-btn--primary ps-btn--block" id="start">Start</button>
+            </div>
+          </details>
+
+          <div id="notebook">
+            <h2 class="ps-label" id="by-label">Who's asking</h2>
+            <div class="chips" id="by" role="group" aria-labelledby="by-label"></div>
+            <h2 class="ps-label">What they suggest</h2>
+            <div id="cards"></div>
+            <h2 class="ps-label" id="shower-label">Who showed a card</h2>
+            <div class="chips" id="shower" role="group" aria-labelledby="shower-label"></div>
+            <div id="which" hidden>
+              <h2 class="ps-label" id="which-label"></h2>
+              <div class="chips" id="shown" role="group" aria-labelledby="which-label"></div>
+            </div>
+            <p class="ps-hint" id="hint"></p>
+            <h2 class="ps-label">Suggestions so far <span class="count" id="log-count"></span></h2>
+            <ol class="log" id="log" reversed></ol>
+          </div>
+          <div class="tools">
+            <button type="button" id="undo">Undo</button>
+            <button type="button" id="new">New game</button>
+          </div>
+          <p class="ps-hint legend">See how it works with an <button type="button" class="ps-btn--link" id="example">example game</button>.</p>
+        </div>
+
+        <div class="ps-pane">
+          <h2 class="ps-label">In the envelope</h2>
+          <p class="ps-status is-quiet" id="status" aria-live="polite"></p>
+          <div id="results" hidden>
+            <div class="answer" id="answer"></div>
+            <div id="advice">
+              <h2 class="ps-label">What to ask next</h2>
+              <p class="ps-hint">The best suggestion in each room, most useful first. Tap one to log it.</p>
+              <div class="asks" id="asks"></div>
+              <button type="button" class="ps-btn--link" id="more"></button>
+            </div>
+            <h2 class="ps-label" id="table-label">Who has what</h2>
+            <table class="odds" id="odds" aria-labelledby="table-label"></table>
+            <p class="ps-hint">✓ is certain and a dot is ruled out. The numbers are chances in 100.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/playset@1/playset.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/playset@1/plugins/utils/playset-utils.js"></script>
+    <script src="deduce.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

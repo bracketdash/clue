@@ -1,0 +1,11 @@
+{
+  "name": "clue",
+  "private": true,
+  "description": "Keep track of a game of Clue: log each suggestion to see who must hold what, the odds for every card, and what to ask next.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "playset": "^1.1.2"
+  }
+}
