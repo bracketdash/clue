@@ -108,6 +108,16 @@
     change({ names: Array.from({ length: n }, (_, p) => state.names[p] || ""), sizes: D.deal(n), mine: state.mine, log: [] });
   });
 
+  /** Do this once nothing is being pressed. Tapping something else is what ends typing a name, and a redraw in the middle of that tap would lose it. */
+  let pressing = false;
+  document.addEventListener("pointerdown", () => { pressing = true; }, true);
+  for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, () => { pressing = false; }, true);
+  function afterTap(job) {
+    if (!pressing) return void setTimeout(job);
+    const done = new AbortController();
+    for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, () => { done.abort(); setTimeout(job); }, { signal: done.signal });
+  }
+
   $("players").addEventListener("change", (e) => {
     const p = +e.target.dataset.p;
     if (!p) return;
@@ -119,8 +129,9 @@
     state = D.normalize({ ...state, names });
     draft = kept;
     save();
+    $("undo").disabled = false;
     // Wait for the focus to move on, so drawing the row again doesn't take it away.
-    setTimeout(() => {
+    afterTap(() => {
       $("players").querySelectorAll("button").forEach((b) => b.setAttribute("aria-label", `${who(+b.dataset.p)}: ${state.sizes[b.dataset.p]} cards, tap to change`));
       drawNotebook();
       drawResults();
