@@ -61,6 +61,12 @@
           <div id="notebook">
             <h2 class="ps-label" id="by-label">Who's asking</h2>
             <div class="chips" id="by" role="group" aria-labelledby="by-label"></div>
+            <div id="advice">
+              <h2 class="ps-label">What to ask next</h2>
+              <p class="ps-hint">The best suggestion in each room, most useful first. Tap one to use it.</p>
+              <div class="asks" id="asks"></div>
+              <button type="button" class="ps-btn--link" id="more"></button>
+            </div>
             <h2 class="ps-label">What they suggest</h2>
             <div id="cards"></div>
             <h2 class="ps-label" id="shower-label">Who showed a card</h2>
@@ -70,13 +76,16 @@
               <div class="chips" id="shown" role="group" aria-labelledby="which-label"></div>
             </div>
             <p class="ps-hint" id="hint"></p>
-            <h2 class="ps-label">Suggestions so far <span class="count" id="log-count"></span></h2>
-            <ol class="log" id="log" reversed></ol>
           </div>
+          <p class="ps-hint" id="latest"></p>
           <div class="tools">
             <button type="button" id="undo">Undo</button>
             <button type="button" id="new">New game</button>
           </div>
+          <details class="ps-details" id="log-box">
+            <summary>Suggestions so far <span class="count" id="log-count"></span></summary>
+            <ol class="log" id="log" reversed></ol>
+          </details>
           <p class="ps-hint legend">See how it works with an <button type="button" class="ps-btn--link" id="example">example game</button>.</p>
         </div>
 
@@ -85,12 +94,6 @@
           <p class="ps-status is-quiet" id="status" aria-live="polite"></p>
           <div id="results" hidden>
             <div class="answer" id="answer"></div>
-            <div id="advice">
-              <h2 class="ps-label">What to ask next</h2>
-              <p class="ps-hint">The best suggestion in each room, most useful first. Tap one to log it.</p>
-              <div class="asks" id="asks"></div>
-              <button type="button" class="ps-btn--link" id="more"></button>
-            </div>
             <h2 class="ps-label" id="table-label">Who has what</h2>
             <table class="odds" id="odds" aria-labelledby="table-label"></table>
             <p class="ps-hint">✓ is certain and a dot is ruled out. The numbers are chances in 100.</p>

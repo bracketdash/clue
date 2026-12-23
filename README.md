@@ -6,9 +6,9 @@ A detective's notebook for Clue (Cluedo) that does the deducing: log each sugges
 2. Under **Players and your cards**, choose how many are playing, add names if you like (in the order they sit, starting on your left) and tap the cards you were dealt. Tap **Start**.
 3. After each suggestion at the table, tap the suspect, the weapon and the room, then who showed a card. That's four taps: whose turn it is moves on by itself, and you can change it. If you saw the card, or showed one and had a choice, tap which one it was.
 4. See the likeliest answer, and a table of who has what: a tick is certain, a dot is ruled out, and the numbers are chances in 100.
-5. On your turn, **What to ask next** lists the best suggestion for each room, most useful first. Tap one to log it.
+5. When it's your turn to ask, **What to ask next** lists the best suggestion for each room, most useful first. Tap one, then tap who showed a card. To see it early, tap **You** under **Who's asking**.
 
-When the log can't be true, it points to the first suggestion that doesn't fit, so you can take it out. **Undo** takes back any change, and the game is saved in your browser. The **example game** link makes up a game a few turns in.
+When the log can't be true, it points to the first suggestion that doesn't fit, so you can take it out. Everything logged is under **Suggestions so far**, folded away on a phone. **Undo** takes back any change, and the game is saved in your browser. The **example game** link makes up a game a few turns in.
 
 The names are from the North American game. In newer sets Orchid takes White's place, so use White for that card. When the cards don't divide evenly, tap a number of cards to change who got the extra ones.
 

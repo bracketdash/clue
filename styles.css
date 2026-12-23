@@ -73,8 +73,7 @@
   padding: 6px 4px;
 }
 
-.log .reply,
-.log .empty { color: var(--ps-muted); }
+.log .reply { color: var(--ps-muted); }
 
 .log li.is-bad {
   background: var(--ps-danger-soft);
@@ -93,8 +92,11 @@
   display: grid;
   gap: var(--ps-space-2);
   grid-template-columns: 1fr 1fr;
-  margin-top: var(--ps-space-4);
+  margin-top: var(--ps-space-3);
 }
+
+#latest { margin: var(--ps-space-4) 0 0; }
+#latest:empty { display: none; }
 
 .legend {
   margin: var(--ps-space-3) 0;

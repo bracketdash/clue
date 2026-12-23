@@ -158,9 +158,23 @@
     return cards.filter((c) => (shower === 0) === state.mine.includes(c));
   }
 
+  /** Who showed what, in a few words. */
+  const reply = (e) => (e.shower < 0 ? "nobody had one" : e.shown < 0 ? `${who(e.shower)} showed a card`
+    : e.shower === 0 ? `you showed ${name(e.shown)}` : `${who(e.shower)} showed you ${name(e.shown)}`);
+
+  /** What to ask, by the question it answers: only while it's your turn to ask. */
+  function drawAdvice() {
+    $("advice").hidden = draft.by !== 0 || !asks.length;
+    const list = allRooms ? asks : asks.slice(0, TOP_ASKS);
+    const top = asks.length ? asks[0].gain || 1 : 1;
+    $("asks").innerHTML = list.map((a, i) => `<button type="button" data-i="${i}"><span><b>${name(a.cards[2])}</b>: ${name(a.cards[0])}, ${name(a.cards[1])}</span><span class="gain" aria-hidden="true"><i style="width:${Math.max(4, Math.round(a.gain / top * 100))}%"></i></span></button>`).join("");
+    $("more").textContent = allRooms ? "Show fewer rooms" : "Show every room";
+  }
+
   function drawNotebook() {
     $("notebook").hidden = !ready();
-    if (!ready()) return;
+    drawAdvice();
+    if (!ready()) { $("latest").textContent = ""; $("log-box").hidden = true; return; }
     const { by, cards, shower } = draft;
     const full = cards.every((c) => c >= 0);
     chips($("by"), state.names.map((_, p) => ({ value: p, text: who(p), on: p === by })));
@@ -190,12 +204,13 @@
 
     $("log-count").textContent = state.log.length ? `(${state.log.length})` : "";
     const bad = found && found.error !== undefined ? found.error : -1;
-    $("log").innerHTML = state.log.map((e, i) => {
-      const reply = e.shower < 0 ? "nobody had one" : e.shown < 0 ? `${who(e.shower)} showed a card`
-        : e.shower === 0 ? `you showed ${name(e.shown)}` : `${who(e.shower)} showed you ${name(e.shown)}`;
-      return `<li class="${i === bad ? "is-bad" : ""}"><span><b>${esc(who(e.by))}</b>: ${e.cards.map(name).join(", ")}<br /><span class="reply">${esc(reply)}</span></span>` +
-        `<button type="button" data-i="${i}" aria-label="Take out suggestion ${i + 1}">✕</button></li>`;
-    }).reverse().join("") || '<li class="empty">None yet.</li>';
+    const last = state.log[state.log.length - 1];
+    $("latest").textContent = last ? `Last logged: ${who(last.by)}, ${last.cards.map(name).join(", ")}: ${reply(last)}.` : "";
+    $("log-box").hidden = !last;
+    if (bad >= 0) $("log-box").open = true;
+    $("log").innerHTML = state.log.map((e, i) =>
+      `<li class="${i === bad ? "is-bad" : ""}"><span><b>${esc(who(e.by))}</b>: ${e.cards.map(name).join(", ")}<br /><span class="reply">${esc(reply(e))}</span></span>` +
+        `<button type="button" data-i="${i}" aria-label="Take out suggestion ${i + 1}">✕</button></li>`).reverse().join("");
   }
 
   /** Change the unfinished suggestion, and log it once there's nothing left to say. */
@@ -214,6 +229,8 @@
     const { by, cards, shower } = draft;
     change({ ...state, log: [...state.log, { by, cards, shower, shown }] });
     $("card-0").querySelector('[tabindex="0"]').focus({ preventScroll: true });
+    // Back up to the next suggestion, where the advice is if it's yours.
+    $("by-label").scrollIntoView({ block: "nearest" });
   }
 
   cardRows($("cards"), "card", (c) => {
@@ -249,12 +266,6 @@
     $("answer").hidden = !state.log.length;
     $("answer").innerHTML = answer.map((a, k) => `<div class="${D.certain(a.chance) ? "is-sure" : ""}"><span>${KIND_TITLES[k]}</span><b>${name(a.card)}</b><span>${D.certain(a.chance) ? "Certain" : `${percent(a.chance)}%`}</span></div>`).join("");
 
-    $("advice").hidden = sure || !asks.length;
-    const list = allRooms ? asks : asks.slice(0, TOP_ASKS);
-    const top = asks.length ? asks[0].gain || 1 : 1;
-    $("asks").innerHTML = list.map((a, i) => `<button type="button" data-i="${i}"><span><b>${name(a.cards[2])}</b>: ${name(a.cards[0])}, ${name(a.cards[1])}</span><span class="gain" aria-hidden="true"><i style="width:${Math.max(4, Math.round(a.gain / top * 100))}%"></i></span></button>`).join("");
-    $("more").textContent = allRooms ? "Show fewer rooms" : "Show every room";
-
     const cell = (x, place) => {
       const whose = place === n ? "in the envelope" : place ? `${who(place)} has it` : "you have it";
       if (D.certain(x)) return `<td class="yes"><span aria-hidden="true">✓</span><span class="ps-sr-only">certain: ${esc(whose)}</span></td>`;
@@ -274,7 +285,7 @@
     $("shower-label").scrollIntoView({ block: "center" });
     $("shower").querySelector('[tabindex="0"]').focus({ preventScroll: true });
   });
-  $("more").addEventListener("click", () => { allRooms = !allRooms; drawResults(); });
+  $("more").addEventListener("click", () => { allRooms = !allRooms; drawAdvice(); });
 
   /** Redraw, save, and work out what's known now. */
   function update() {
@@ -291,7 +302,7 @@
       if (mine !== pending) return;
       // The same game always gets the same advice.
       asks = D.advise(state, found, Playset.random.seeded(JSON.stringify(state.log) + state.mine));
-      drawResults();
+      drawAdvice();
     }, 60);
   }
 
@@ -316,6 +327,8 @@
   });
 
   draft = nextDraft();
+  // There's room for the log beside the table on a wide screen; on a phone it stays folded.
+  $("log-box").open = window.matchMedia("(min-width: 960px)").matches;
   $("setup").open = !ready();
   update();
   window.ClueApp = { get state() { return state; }, get found() { return found; }, get asks() { return asks; }, get draft() { return draft; }, set: change };
