@@ -242,6 +242,16 @@
 .odds .is-answer { background: var(--ps-success-soft); }
 .odds .is-out th[scope="row"] { color: var(--ps-muted); }
 
-@media (min-width: 960px) {
-  .ps-pane > .ps-label:first-child { margin-top: 0; }
+#results,
+#envelope + #notebook { margin-top: var(--ps-space-5); }
+
+/* Once the game is on, the players and your cards are under the log. */
+#log-box ~ .ps-details { margin-top: var(--ps-space-2); }
+
+/* A mouse needs less room, so who showed a card fits on the screen too. */
+@media (min-width: 960px) and (pointer: fine) {
+  #notebook .ps-chip { height: 31px; }
+  #notebook .cards { margin-bottom: var(--ps-space-2); }
+  #notebook .ps-label { margin-block: var(--ps-space-4) var(--ps-space-1); }
+  #notebook > .ps-label:first-child { margin-top: 0; }
 }

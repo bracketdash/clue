@@ -158,6 +158,7 @@
 
   $("start").addEventListener("click", () => {
     $("setup").open = false;
+    placeSetup(false);
     $("by").querySelector('[tabindex="0"]').focus();
   });
 
@@ -267,7 +268,7 @@
 
   function drawResults() {
     const say = (text, how = "is-quiet") => { $("status").className = `ps-status ${how}`; $("status").textContent = text; };
-    $("results").hidden = !found || found.error !== undefined;
+    $("results").hidden = $("answer").hidden = !found || found.error !== undefined;
     if (!ready()) return say(`Add your ${state.sizes[0]} cards to start.`);
     if (!found) return;
     if (found.error !== undefined) return say("Something doesn't add up: the marked suggestion can't be true along with the ones before it. Check them, and take out any that's wrong.", "is-error");
@@ -306,6 +307,7 @@
     drawSetup();
     drawNotebook();
     drawResults();
+    if (ready() && !$("setup").open) placeSetup(false);
     $("undo").disabled = !history.canUndo();
     const mine = ++pending;
     if (!found || found.error !== undefined || found.sure) return;
@@ -317,6 +319,20 @@
     }, 60);
   }
 
+  /* ---------- where things go ---------- */
+
+  // On a wide screen, the answer is at the top of the second column, over the table. On a phone
+  // it comes first of all, so it can be seen without scrolling past the questions.
+  const wide = window.matchMedia("(min-width: 960px)");
+  const placeAnswer = () => (wide.matches ? $("results").before($("envelope")) : $("notebook").before($("envelope")));
+  wide.addEventListener("change", placeAnswer);
+
+  /** The players and your cards come first until the game starts, then go under the log, out of the way. */
+  function placeSetup(first) {
+    if (first) $("notebook").parentNode.prepend($("setup"));
+    else $("log-box").after($("setup"));
+  }
+
   /* ---------- everything else ---------- */
 
   $("undo").addEventListener("click", () => {
@@ -324,23 +340,28 @@
     state = D.normalize(history.undo());
     draft = nextDraft();
     update();
-    if (!ready()) $("setup").open = true;
+    if (!ready()) { $("setup").open = true; placeSetup(true); }
+    else if (state.log.length) { $("setup").open = false; placeSetup(false); }
     if ($("undo").disabled) $("new").focus();
   });
   $("new").addEventListener("click", () => {
     change({ ...state, mine: [], log: [] });
     $("setup").open = true;
+    placeSetup(true);
     $("setup").scrollIntoView({ block: "nearest" });
   });
   $("example").addEventListener("click", () => {
     change(D.example());
     $("setup").open = false;
+    placeSetup(false);
   });
 
   draft = nextDraft();
   // There's room for the log beside the table on a wide screen; on a phone it stays folded.
-  $("log-box").open = window.matchMedia("(min-width: 960px)").matches;
+  $("log-box").open = wide.matches;
   $("setup").open = !ready();
+  placeAnswer();
+  placeSetup(!ready());
   update();
   window.ClueApp = { get state() { return state; }, get found() { return found; }, get asks() { return asks; }, get draft() { return draft; }, set: change };
 })();
