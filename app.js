@@ -241,8 +241,8 @@
     const { by, cards, shower } = draft;
     change({ ...state, log: [...state.log, { by, cards, shower, shown }] });
     $("card-0").querySelector('[tabindex="0"]').focus({ preventScroll: true });
-    // Back up to the next suggestion, where the advice is if it's yours.
-    $("by-label").scrollIntoView({ block: "nearest" });
+    // Back up to the next suggestion, where the advice is if it's yours. On a phone the answer is just above it.
+    $(wide.matches ? "by-label" : "envelope").scrollIntoView({ block: "nearest" });
   }
 
   cardRows($("cards"), "card", (c) => {
